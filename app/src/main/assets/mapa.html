@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>OpenStreetMap</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+    <style>
+
+        html, body, #mapa {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+<div id="mapa"></div>
+
+<script>
+
+    // Crear el mapa centrado en Santa Cruz
+    var mapa = L.map('mapa').setView(
+        [-17.7834, -63.1821], 15
+    );
+
+    // Cargar OpenStreetMap
+    L.tileLayer(
+        'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+        {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }
+    ).addTo(mapa);
+
+    // Marcador inicial
+    var marcador = L.marker(
+        [-17.7834, -63.1821]
+    ).addTo(mapa);
+
+    marcador.bindPopup(
+        "Santa Cruz de la Sierra"
+    ).openPopup();
+
+    // Función para mover el marcador
+    function moverA(lat, lng) {
+
+        if (marcador) {
+            mapa.removeLayer(marcador);
+        }
+
+        marcador = L.marker([lat, lng])
+            .addTo(mapa)
+            .bindPopup("Mi ubicación actual")
+            .openPopup();
+
+        mapa.setView([lat, lng], 17);
+    }
+
+    // Detectar cuando el usuario toca el mapa
+    mapa.on('click', function(e) {
+
+        var lat = e.latlng.lat;
+        var lng = e.latlng.lng;
+
+        L.marker([lat, lng])
+            .addTo(mapa)
+            .bindPopup(
+                "Latitud: " + lat.toFixed(6) +
+                "<br>Longitud: " + lng.toFixed(6)
+            )
+            .openPopup();
+
+        // Enviar coordenadas a Java
+        Android.alTocarMapa(lat, lng);
+
+    });
+
+</script>
+
+</body>
+</html>
